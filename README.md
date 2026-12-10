@@ -1,6 +1,6 @@
 # omp-quota-pace
 
-See whether the current account’s weekly quota is lasting through the workweek. The plugin adds one row below the OMP editor, just above Trainer when installed:
+See whether the current account’s weekly quota is lasting through the workweek. The plugin adds one row below the OMP editor, after project time and above the working directory (`cwd/wt`) when those rows are present:
 
 ```text
 Codex weekly · 🔥 1.25× pace · 25% left · resets in 2d 19h
