@@ -39,13 +39,13 @@ test('when the account switches, the previous row disappears before the new read
   // Act / Assert
   pending.shift()([report(1, 86)])
   await setImmediate()
-  assert.deepEqual([...footer.rows.values()].sort(), ['Codex weekly · 86% left', 'Trainer hint'])
+  assert.deepEqual([...footer.rows.values()].sort(), ['Codex weekly · 86% left ℹ️', 'Trainer hint'])
 
   footer.useAccount(2)
   assert.deepEqual([...footer.rows.values()], ['Trainer hint'])
   pending.shift()([report(2, 40)])
   await setImmediate()
-  assert.deepEqual([...footer.rows.values()].sort(), ['Codex weekly · 40% left', 'Trainer hint'])
+  assert.deepEqual([...footer.rows.values()].sort(), ['Codex weekly · 40% left ℹ️', 'Trainer hint'])
 })
 
 test('when the session closes, a late reading cannot recreate the row', async t => {

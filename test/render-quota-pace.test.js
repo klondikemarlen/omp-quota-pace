@@ -9,9 +9,9 @@ function localTime(day, hours, minutes = 0) {
 
 for (const [percentRemaining, expectedPace] of [
   [25, '1.25× pace 🔥'],
-  [40, '1.00× pace · on track'],
-  [40.01, '1.00× pace · on track'],
-  [39.99, '1.00× pace 🔥'],
+  [40, '1.00× pace · on track ✅'],
+  [40.01, '<1.00× pace · on track ✅'],
+  [39.99, '>1.00× pace 🔥'],
 ]) {
   test(`when 24 work hours have elapsed with ${percentRemaining}% left, shows ${expectedPace}`, () => {
     // Arrange
@@ -58,11 +58,11 @@ test('when the weekend passes, the countdown falls but pace changes only with us
   // Act / Assert
   assert.equal(
     renderQuotaPace(reading, localTime(9, 17)),
-    'Codex weekly · 70% left · resets in 5d 20h · 1.00× pace · on track',
+    'Codex weekly · 70% left · resets in 5d 20h · 1.00× pace · on track ✅',
   )
   assert.equal(
     renderQuotaPace(reading, localTime(12, 9)),
-    'Codex weekly · 70% left · resets in 3d 4h · 1.00× pace · on track',
+    'Codex weekly · 70% left · resets in 3d 4h · 1.00× pace · on track ✅',
   )
   assert.equal(
     renderQuotaPace({ ...reading, percentRemaining: 60 }, localTime(12, 9)),
@@ -82,7 +82,7 @@ test('when another provider has a partial-hour window start and read time, count
   // Act / Assert
   assert.equal(
     renderQuotaPace(reading, localTime(9, 13, 30)),
-    'Example weekly · 80% left · resets in 6d · 1.00× pace · on track',
+    'Example weekly · 80% left · resets in 6d · 1.00× pace · on track ✅',
   )
 })
 
@@ -108,7 +108,7 @@ test('when daylight saving starts, work hours keep their local clock times', (t)
   // Act / Assert
   assert.equal(
     renderQuotaPace(reading, Date.parse('2026-03-09T10:00:00-04:00')),
-    'Codex weekly · 67.5% left · resets in 3d 4h · 1.00× pace · on track',
+    'Codex weekly · 67.5% left · resets in 3d 4h · 1.00× pace · on track ✅',
   )
 })
 
@@ -123,10 +123,10 @@ test('when no work hours have elapsed, warns only if quota has been used', () =>
   const now = localTime(5, 9)
 
   // Act / Assert
-  assert.equal(renderQuotaPace(reading, now), 'Codex weekly · 100% left · resets in 6d 16h')
+  assert.equal(renderQuotaPace(reading, now), 'Codex weekly · 100% left · resets in 6d 16h ℹ️')
   assert.equal(
     renderQuotaPace({ ...reading, percentRemaining: 95 }, now),
-    'Codex weekly · 95% left · resets in 6d 16h · 🔥 used before work hours',
+    'Codex weekly · 95% left · resets in 6d 16h · used before work hours 🔥',
   )
 })
 
@@ -136,9 +136,9 @@ test('when a fact or verified weekly timing is missing, shows the known facts wi
   const reading = { label: 'Codex weekly', percentRemaining: 86, resetsAt: localTime(12, 1) }
 
   // Act / Assert
-  assert.equal(renderQuotaPace({ ...reading, resetsAt: undefined }, now), 'Codex weekly · 86% left')
-  assert.equal(renderQuotaPace({ ...reading, percentRemaining: undefined }, now), 'Codex weekly · resets in 6d 16h')
-  assert.equal(renderQuotaPace(reading, now), 'Codex weekly · 86% left · resets in 6d 16h')
+  assert.equal(renderQuotaPace({ ...reading, resetsAt: undefined }, now), 'Codex weekly · 86% left ℹ️')
+  assert.equal(renderQuotaPace({ ...reading, percentRemaining: undefined }, now), 'Codex weekly · resets in 6d 16h ℹ️')
+  assert.equal(renderQuotaPace(reading, now), 'Codex weekly · 86% left · resets in 6d 16h ℹ️')
 })
 
 test('when some facts are invalid, shows only valid facts without pace', () => {
@@ -147,9 +147,9 @@ test('when some facts are invalid, shows only valid facts without pace', () => {
   const reading = { label: 'Codex weekly', percentRemaining: 86, resetsAt: localTime(12, 1) }
 
   // Act / Assert
-  assert.equal(renderQuotaPace({ ...reading, percentRemaining: 101 }, now), 'Codex weekly · resets in 6d 16h')
-  assert.equal(renderQuotaPace({ ...reading, resetsAt: Infinity }, now), 'Codex weekly · 86% left')
-  assert.equal(renderQuotaPace({ ...reading, startsAt: localTime(6, 9) }, now), 'Codex weekly · 86% left · resets in 6d 16h')
+  assert.equal(renderQuotaPace({ ...reading, percentRemaining: 101 }, now), 'Codex weekly · resets in 6d 16h ℹ️')
+  assert.equal(renderQuotaPace({ ...reading, resetsAt: Infinity }, now), 'Codex weekly · 86% left ℹ️')
+  assert.equal(renderQuotaPace({ ...reading, startsAt: localTime(6, 9) }, now), 'Codex weekly · 86% left · resets in 6d 16h ℹ️')
 })
 
 test('when the reading is missing or has no valid facts, omits the row', () => {
@@ -168,10 +168,10 @@ test('when the window resets, drops the expired reading and renders the next win
   const reading = { label: 'Codex weekly', percentRemaining: 25, resetsAt }
 
   // Act / Assert
-  assert.equal(renderQuotaPace(reading, resetsAt - 1), 'Codex weekly · 25% left · resets in <1m')
+  assert.equal(renderQuotaPace(reading, resetsAt - 1), 'Codex weekly · 25% left · resets in <1m ℹ️')
   assert.equal(renderQuotaPace(reading, resetsAt), undefined)
   assert.equal(
     renderQuotaPace({ ...reading, percentRemaining: 100, startsAt: resetsAt, resetsAt: localTime(19, 1) }, resetsAt),
-    'Codex weekly · 100% left · resets in 7d',
+    'Codex weekly · 100% left · resets in 7d ℹ️',
   )
 })
