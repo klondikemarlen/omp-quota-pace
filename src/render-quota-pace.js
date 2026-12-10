@@ -14,6 +14,7 @@ export function renderQuotaPace(reading, now = Date.now()) {
   if (!hasPercentage && !hasReset) return
 
   const parts = [label]
+  let icon = 'ℹ️'
   if (hasPercentage) parts.push(`${percentRemaining}% left`)
   if (hasReset) parts.push(`resets in ${formatCountdown(resetsAt - now)}`)
 
@@ -24,18 +25,23 @@ export function renderQuotaPace(reading, now = Date.now()) {
 
     if (elapsedWorkHours > 0) {
       const budget = PERCENT_BUDGET_PER_WORK_HOUR * elapsedWorkHours
-      const pace = (percentUsed / budget).toFixed(2)
+      let pace = (percentUsed / budget).toFixed(2)
       if (percentUsed > budget) {
-        parts.push(`${pace}× pace 🔥`)
+        if (pace === '1.00') pace = '>1.00'
+        parts.push(`${pace}× pace`)
+        icon = '🔥'
       } else {
+        if (pace === '1.00' && percentUsed < budget) pace = '<1.00'
         parts.push(`${pace}× pace`, 'on track')
+        icon = '✅'
       }
     } else if (percentUsed > 0) {
-      parts.push('🔥 used before work hours')
+      parts.push('used before work hours')
+      icon = '🔥'
     }
   }
 
-  return parts.join(' · ')
+  return `${parts.join(' · ')} ${icon}`
 }
 
 function isEpochTimestamp(value) {
