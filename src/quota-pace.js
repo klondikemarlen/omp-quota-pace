@@ -1,8 +1,8 @@
 import { codexAccountKey, readCodexWeekly } from './read-codex-weekly.js'
 import { renderQuotaPace } from './render-quota-pace.js'
 
-// OMP sorts status keys: after project-time and before zz-omp-trainer.hint.*.
-const statusKey = 'zz-omp-quota-pace'
+// OMP sorts status keys: project-time, quota-pace, worktree-status, then Trainer.
+const statusKey = 'quota-pace'
 const providers = new Map([
   ['openai-codex', { accountKey: codexAccountKey, read: readCodexWeekly }],
 ])
