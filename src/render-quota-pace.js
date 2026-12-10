@@ -14,9 +14,6 @@ export function renderQuotaPace(reading, now = Date.now()) {
   if (!hasPercentage && !hasReset) return
 
   const parts = [label]
-  let icon = 'ℹ️'
-  if (hasPercentage) parts.push(`${percentRemaining}% left`)
-  if (hasReset) parts.push(`resets in ${formatCountdown(resetsAt - now)}`)
 
   // The integration supplies startsAt only when the window is known to be weekly.
   if (hasPercentage && hasReset && isEpochTimestamp(startsAt) && startsAt <= now) {
@@ -28,20 +25,19 @@ export function renderQuotaPace(reading, now = Date.now()) {
       let pace = (percentUsed / budget).toFixed(2)
       if (percentUsed > budget) {
         if (pace === '1.00') pace = '>1.00'
-        parts.push(`${pace}× pace`)
-        icon = '🔥'
+        parts.push(`🔥 ${pace}× pace`)
       } else {
         if (pace === '1.00' && percentUsed < budget) pace = '<1.00'
-        parts.push(`${pace}× pace`, 'on track')
-        icon = '✅'
+        parts.push(`${pace}× pace`)
       }
     } else if (percentUsed > 0) {
-      parts.push('used before work hours')
-      icon = '🔥'
+      parts.push('🔥 used before work hours')
     }
   }
 
-  return `${parts.join(' · ')} ${icon}`
+  if (hasPercentage) parts.push(`${percentRemaining}% left`)
+  if (hasReset) parts.push(`resets in ${formatCountdown(resetsAt - now)}`)
+  return parts.join(' · ')
 }
 
 function isEpochTimestamp(value) {
