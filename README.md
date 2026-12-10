@@ -12,4 +12,6 @@ Install with `omp plugin install github:klondikemarlen/omp-quota-pace`, then lau
 
 **What appears:** v1 reads OMP’s Codex weekly account report. Partial data shows only what is known. No row means no attributable, usable reading—not zero usage. A new session may need its first normal request before OMP identifies an account. The plugin never picks one, triggers a model request, or changes provider limits. Use `omp usage --provider openai-codex` for OMP’s per-account breakdown.
 
+See [How the quota footer stays current](https://github.com/klondikemarlen/omp-quota-pace/blob/main/docs/README.md) for refresh timing, token use, and what to check when the row disappears.
+
 **Development:** `npm test` runs the focused plugin tests. Quota integrations supply account attribution and normalized allowance facts; the footer and workweek calculation are shared.
