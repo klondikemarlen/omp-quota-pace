@@ -1,6 +1,6 @@
 {
   "name": "omp-quota-pace",
-  "version": "0.1.3",
+  "version": "0.1.4",
   "description": "Weekly provider quota against a 40-hour workweek, in the OMP footer.",
   "type": "module",
   "keywords": ["omp-plugin"],

@@ -8,19 +8,13 @@ const providers = new Map([
 ])
 
 function watchFooter(ctx) {
-  let accountKey, reading, request, lastText, demo
+  let accountKey, reading, request, lastText
   let nextRead = 0
 
   function display(text) {
     if (text === lastText) return
     ctx.ui.setStatus(statusKey, text)
     lastText = text
-  }
-
-  function paint(now) {
-    if (demo && now < demo.until) return display(demo.text)
-    demo = undefined
-    display(renderQuotaPace(reading, now))
   }
 
   function refresh() {
@@ -38,7 +32,7 @@ function watchFooter(ctx) {
       reading = undefined
       nextRead = 0
     }
-    paint(now)
+    display(renderQuotaPace(reading, now))
     if (!key || request || now < nextRead) return
 
     const controller = new AbortController()
@@ -57,7 +51,7 @@ function watchFooter(ctx) {
       const completedAt = Date.now()
       if (result?.resetsAt <= completedAt) reading = undefined
       else reading = result
-      paint(completedAt)
+      display(renderQuotaPace(reading, completedAt))
     }
     void read()
   }
@@ -67,13 +61,6 @@ function watchFooter(ctx) {
   refresh()
   return {
     refresh,
-    preview() {
-      const startsAt = new Date(2026, 0, 5, 9).getTime()
-      const now = new Date(2026, 0, 8, 9).getTime()
-      const sample = { label: 'Sample weekly', startsAt, resetsAt: startsAt + 7 * 86_400_000, percentRemaining: 25 }
-      demo = { text: renderQuotaPace(sample, now), until: Date.now() + 10_000 }
-      display(demo.text)
-    },
     close() {
       clearInterval(timer)
       request?.abort()
@@ -97,11 +84,23 @@ export function quotaPace(pi) {
   pi.on('after_provider_response', () => footer?.refresh())
   pi.on('session_shutdown', stop)
   pi.registerCommand('quota-pace', {
-    description: 'Preview the weekly quota footer for 10 seconds: /quota-pace demo',
+    description: 'Show a sample quota reading in chat: /quota-pace demo',
     getArgumentCompletions: prefix => ['demo'].filter(value => value.startsWith(prefix)).map(value => ({ value, label: value })),
     handler(args, ctx) {
-      if (args.trim() === 'demo') footer?.preview()
-      else ctx.ui.notify('Usage: /quota-pace demo (10-second sample)', 'info')
+      if (args.trim() !== 'demo') {
+        ctx.ui.notify('Usage: /quota-pace demo (sample in chat)', 'info')
+        return
+      }
+
+      const startsAt = new Date(2026, 0, 5, 9).getTime()
+      const now = new Date(2026, 0, 8, 9).getTime()
+      const sample = { label: 'Sample weekly', startsAt, resetsAt: startsAt + 7 * 86_400_000, percentRemaining: 25 }
+      pi.sendMessage({
+        customType: 'quota-pace-demo',
+        content: renderQuotaPace(sample, now),
+        display: true,
+        excludeFromContext: true,
+      }, { triggerTurn: false })
     },
   })
 }
