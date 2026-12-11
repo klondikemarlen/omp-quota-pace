@@ -18,11 +18,21 @@ function launchFooter(t, reports) {
     } },
     ui: { setStatus(key, value) { if (value) rows.set(key, value); else rows.delete(key) } },
   }
-  quotaPace({ on: (event, fn) => handlers.set(event, fn), registerCommand() {} })
+  const messages = []
+  let command
+  quotaPace({
+    on: (event, fn) => handlers.set(event, fn),
+    registerCommand(_name, definition) { command = definition },
+    sendMessage(message, options) { messages.push({ message, options }) },
+  })
   const emit = event => handlers.get(event)({}, ctx)
   emit('session_start')
   t.after(() => emit('session_shutdown'))
-  return { rows, emit, useAccount(id) { credentialId = id; emit('after_provider_response') } }
+  return {
+    rows, emit, messages,
+    demo() { command.handler('demo', ctx) },
+    useAccount(id) { credentialId = id; emit('after_provider_response') },
+  }
 }
 
 function report(credentialId, remaining) {
@@ -31,6 +41,39 @@ function report(credentialId, remaining) {
     limits: [{ id: 'openai-codex:primary', scope: { provider: 'openai-codex', windowId: '7d', shared: true }, window: { id: '7d', durationMs: 604800000 }, amount: { unit: 'percent', remaining, remainingFraction: remaining / 100 } }],
   }
 }
+
+test('when a demo is requested, the active account reading remains in the footer', async t => {
+  // Arrange
+  const footer = launchFooter(t, async () => [report(1, 86)])
+  await setImmediate()
+
+  // Act
+  footer.demo()
+
+  // Assert
+  assert.deepEqual([...footer.rows.values()].sort(), ['Codex weekly · 86% left', 'Trainer hint'])
+})
+
+test('when no quota is available, the demo appears only in chat without starting a turn', async t => {
+  // Arrange
+  const footer = launchFooter(t, async () => [])
+  await setImmediate()
+
+  // Act
+  footer.demo()
+
+  // Assert
+  assert.deepEqual([...footer.rows.values()], ['Trainer hint'])
+  assert.deepEqual(footer.messages, [{
+    message: {
+      customType: 'quota-pace-demo',
+      content: 'Sample weekly · 🔥 1.25× pace · 25% left · resets in 4d',
+      display: true,
+      excludeFromContext: true,
+    },
+    options: { triggerTurn: false },
+  }])
+})
 
 test('when the account switches, the previous row disappears before the new reading arrives', async t => {
   // Arrange

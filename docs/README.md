@@ -12,6 +12,6 @@ The percentage comes from OMP’s account usage report, not the timer. For the s
 
 A missing row means **no usable reading**, not “quota exhausted” or “on budget.” On an account change or known reset, the footer drops the previous reading rather than attributing it to the next account or week. The Codex adapter accepts only a matching weekly report for the selected OAuth account and rejects reports more than ten minutes old. A valid percentage alone is still useful: the footer shows it without a pace verdict.
 
-Use `omp usage --provider openai-codex` to inspect the available account reports. Seeing an account there does not establish that the current session is using it. To check footer placement without using a model, run `/quota-pace demo`; a working preview confirms the UI, not the availability of live data.
+Use `omp usage --provider openai-codex` to inspect the available account reports. Seeing an account there does not establish that the current session is using it. To see how to read a quota warning, run `/quota-pace demo`. Its sample appears in chat even when the live footer is absent. It neither changes the footer nor verifies that live data is available.
 
 The [footer lifecycle](../src/quota-pace.js) owns local timing and refresh triggers. The [Codex reader](../src/read-codex-weekly.js) owns attribution and freshness; the [pace renderer](../src/render-quota-pace.js) owns work-hour arithmetic and which facts to show.

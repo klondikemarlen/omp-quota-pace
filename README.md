@@ -6,7 +6,7 @@ See whether the current account’s weekly quota is lasting through the workweek
 Codex weekly · 🔥 1.25× pace · 25% left · resets in 2d 19h
 ```
 
-Install with `omp plugin install github:klondikemarlen/omp-quota-pace`, then launch a fresh OMP session. Use `/quota-pace demo` for a labeled 10-second preview without making a model request.
+Install with `omp plugin install github:klondikemarlen/omp-quota-pace`, then launch a fresh OMP session. `/quota-pace demo` posts a labeled sample in chat without a model request. The live footer stays in place.
 
 **How to read it:** Pace comes first. A flame means spending is ahead of budget; on-budget and partial readings have no icon. After 24 of 40 scheduled hours, 60% of the allowance is budgeted; spending 75% is `1.25×`. Exactly on budget is `1.00×`; a value close enough to round to `1.00×` shows `<` or `>`. The week starts at the provider’s reset, not Monday. Only weekdays from 09:00 to 17:00 local time accrue budget. Weekend usage still counts. The reset countdown always uses calendar time.
 
