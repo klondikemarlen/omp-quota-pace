@@ -4,7 +4,7 @@
 
 ## Why can pace change while the percentage stays the same?
 
-The two numbers run on different clocks. The footer checks the active account and recalculates the row every two seconds in the main interactive OMP session. It also checks after a provider response. It writes the row only if the text changed. During scheduled work hours, more budget accrues as time passes, so the multiplier can fall even without a new usage report. Over the weekend that budget clock stops, but the reset countdown keeps moving.
+The two numbers run on different clocks. The footer checks the active account and recalculates the row every two seconds in the main interactive OMP session. It also checks after a provider response. It writes the row only if the text changed. Pace uses a minimum budget of one scheduled hour from the weekly reset. Once that hour has elapsed, the budget grows during scheduled work hours, so the multiplier can fall even without a new usage report. Over the weekend that budget clock stops, but the reset countdown keeps moving.
 
 The percentage comes from OMP’s account usage report, not the timer. For the same account and quota window, the plugin requests a report at most once per minute per running footer and does not start a second lookup while one is pending. OMP may serve a cached report: a completed prompt need not immediately change the percentage, and a minute between lookups does not guarantee a minute between network requests. Starting or switching sessions, changing accounts, or reaching a known reset can trigger an earlier lookup.
 
