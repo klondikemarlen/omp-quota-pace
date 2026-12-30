@@ -17,27 +17,28 @@ export function renderQuotaPace(reading, now = Date.now()) {
 
   // The integration supplies startsAt only when the window is known to be weekly.
   if (hasPercentage && hasReset && isEpochTimestamp(startsAt) && startsAt <= now) {
-    const percentUsed = 100 - percentRemaining
-    const elapsedWorkHours = scheduledOverlapHours(startsAt, now)
-
-    if (elapsedWorkHours > 0) {
-      const budget = PERCENT_BUDGET_PER_WORK_HOUR * elapsedWorkHours
-      let pace = (percentUsed / budget).toFixed(2)
-      if (percentUsed > budget) {
-        if (pace === '1.00') pace = '>1.00'
-        parts.push(`🔥 ${pace}× pace`)
-      } else {
-        if (pace === '1.00' && percentUsed < budget) pace = '<1.00'
-        parts.push(`${pace}× pace`)
-      }
-    } else if (percentUsed > 0) {
-      parts.push('🔥 used before work hours')
-    }
+    const budgetHours = Math.max(1, scheduledOverlapHours(startsAt, now))
+    const budget = PERCENT_BUDGET_PER_WORK_HOUR * budgetHours
+    parts.push(formatPace(100 - percentRemaining, budget))
   }
 
   if (hasPercentage) parts.push(`${percentRemaining}% left`)
   if (hasReset) parts.push(`resets in ${formatCountdown(resetsAt - now)}`)
   return parts.join(' · ')
+}
+
+function formatPace(percentUsed, budget) {
+  const pace = (percentUsed / budget).toFixed(2)
+  if (percentUsed > budget) {
+    if (pace === '1.00') return '🔥 >1.00× pace'
+
+    return `🔥 ${pace}× pace`
+  }
+
+  if (pace === '1.00' && percentUsed < budget) return '<1.00× pace'
+  if (pace === '0.00' && percentUsed > 0) return '<0.01× pace'
+
+  return `${pace}× pace`
 }
 
 function isEpochTimestamp(value) {
